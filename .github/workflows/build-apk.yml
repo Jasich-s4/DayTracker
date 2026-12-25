@@ -8,6 +8,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       ANDROID_BUILD_TOOLS: 33.0.2
+      ANDROID_SDK_ROOT: /home/runner/.buildozer/android/platform/android-sdk
+      ANDROID_HOME: /home/runner/.buildozer/android/platform/android-sdk
     steps:
       - uses: actions/checkout@v4
 
@@ -17,26 +19,28 @@ jobs:
           path: |
             ~/.buildozer
             .buildozer
-          key: buildozer-v2-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}
+          key: buildozer-v3-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}
 
       - name: Install dependencies
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq git zip unzip openjdk-17-jdk autoconf automake libtool libtool-bin pkg-config cmake libffi-dev libssl-dev python3-pip
-          pip install --upgrade --break-system-packages buildozer cython
+          pip install --upgrade --break-system-packages "buildozer==1.5.0" "cython==0.29.36"
+
+      - name: Prepare Android SDK 33
+        run: |
+          SDK_DIR="$HOME/.buildozer/android/platform/android-sdk"
+          mkdir -p "$SDK_DIR/cmdline-tools"
+          if [ ! -d "$SDK_DIR/cmdline-tools/latest" ]; then
+            curl -fsSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o /tmp/cmdtools.zip
+            unzip -q /tmp/cmdtools.zip -d /tmp/cmdtools
+            mv /tmp/cmdtools/cmdline-tools "$SDK_DIR/cmdline-tools/latest"
+          fi
+          yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_DIR" --licenses || true
+          yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_DIR" "platforms;android-33" "build-tools;33.0.2" "platform-tools"
 
       - name: Build debug APK
-        run: |
-          yes | buildozer android debug || true
-          SDK_DIR="$HOME/.buildozer/android/platform/android-sdk"
-          if [ -d "$SDK_DIR/cmdline-tools/latest/bin" ]; then
-            yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_DIR" "platforms;android-33" "build-tools;33.0.2" || true
-          fi
-          AIDL_BIN=$(find "$SDK_DIR/build-tools" -name aidl -type f 2>/dev/null | head -n 1)
-          if [ -n "$AIDL_BIN" ] && [ ! -e /usr/local/bin/aidl ]; then
-            sudo ln -s "$AIDL_BIN" /usr/local/bin/aidl
-          fi
-          buildozer android debug
+        run: buildozer android debug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
