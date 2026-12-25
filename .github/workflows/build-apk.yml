@@ -23,14 +23,14 @@ jobs:
           path: |
             ~/.buildozer
             .buildozer
-          key: buildozer-v4-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}
+          key: buildozer-v5-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}
 
       - name: Install dependencies
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq git zip unzip openjdk-17-jdk autoconf automake libtool libtool-bin pkg-config cmake libffi-dev libssl-dev
           python -m pip install --upgrade pip
-          pip install "buildozer==1.5.0" "cython==0.29.36"
+          pip install "setuptools<74" "wheel" "buildozer==1.5.0" "cython==0.29.36"
 
       - name: Prepare Android SDK 33
         run: |
