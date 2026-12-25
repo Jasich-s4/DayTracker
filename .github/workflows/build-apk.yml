@@ -6,6 +6,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      ANDROID_BUILD_TOOLS: 33.0.2
     steps:
       - uses: actions/checkout@v4
 
@@ -15,7 +17,7 @@ jobs:
           path: |
             ~/.buildozer
             .buildozer
-          key: buildozer-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}
+          key: buildozer-v2-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}
 
       - name: Install dependencies
         run: |
@@ -24,7 +26,17 @@ jobs:
           pip install --upgrade --break-system-packages buildozer cython
 
       - name: Build debug APK
-        run: buildozer android debug
+        run: |
+          yes | buildozer android debug || true
+          SDK_DIR="$HOME/.buildozer/android/platform/android-sdk"
+          if [ -d "$SDK_DIR/cmdline-tools/latest/bin" ]; then
+            yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_DIR" "platforms;android-33" "build-tools;33.0.2" || true
+          fi
+          AIDL_BIN=$(find "$SDK_DIR/build-tools" -name aidl -type f 2>/dev/null | head -n 1)
+          if [ -n "$AIDL_BIN" ] && [ ! -e /usr/local/bin/aidl ]; then
+            sudo ln -s "$AIDL_BIN" /usr/local/bin/aidl
+          fi
+          buildozer android debug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
