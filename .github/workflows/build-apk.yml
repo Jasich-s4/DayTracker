@@ -26,7 +26,7 @@ jobs:
           path: |
             ~/.buildozer
             .buildozer
-          key: buildozer-v10-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}
+          key: buildozer-v12-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}
 
       - name: Install dependencies
         run: |
@@ -53,6 +53,7 @@ jobs:
       - name: Build debug APK
         run: |
           set -o pipefail
+          rm -rf .buildozer/android/platform/build-arm64-v8a_armeabi-v7a/build/venv
           buildozer android debug 2>&1 | tee /tmp/buildozer.log
           status=$?
           if [ $status -ne 0 ]; then
