@@ -10,6 +10,8 @@ jobs:
       ANDROID_BUILD_TOOLS: 33.0.2
       ANDROID_SDK_ROOT: /home/runner/.buildozer/android/platform/android-sdk
       ANDROID_HOME: /home/runner/.buildozer/android/platform/android-sdk
+      JAVA_HOME: /usr/lib/jvm/temurin-17-jdk-amd64
+      PATH: /usr/lib/jvm/temurin-17-jdk-amd64/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
     steps:
       - uses: actions/checkout@v4
 
@@ -23,7 +25,7 @@ jobs:
           path: |
             ~/.buildozer
             .buildozer
-          key: buildozer-v6-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}
+          key: buildozer-v8-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}
 
       - name: Install dependencies
         run: |
@@ -53,9 +55,6 @@ jobs:
           buildozer android debug 2>&1 | tee /tmp/buildozer.log
           status=$?
           if [ $status -ne 0 ]; then
-            echo "=== ERRORS ==="
-            grep -iE "error:|exception|traceback|command failed|no such file|permission denied|sdkmanager|ndk" /tmp/buildozer.log | tail -n 60 || true
-            echo "=== LAST 40 LINES ==="
             tail -n 40 /tmp/buildozer.log
             exit $status
           fi
