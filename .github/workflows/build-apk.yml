@@ -1,4 +1,4 @@
-name: Build APK
+ name: Build APK
 
 on:
   workflow_dispatch:
@@ -27,7 +27,10 @@ jobs:
           path: |
             ~/.buildozer
             .buildozer
-          key: buildozer-v14-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}
+          key: buildozer-v15-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}
+          restore-keys: |
+            buildozer-v14-${{ runner.os }}-
+            buildozer-v14-
 
       - name: Install dependencies
         run: |
@@ -44,27 +47,4 @@ jobs:
           if [ ! -d "$SDK_DIR/cmdline-tools/latest" ]; then
             curl -fsSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o /tmp/cmdtools.zip
             unzip -q /tmp/cmdtools.zip -d /tmp/cmdtools
-            mv /tmp/cmdtools/cmdline-tools "$SDK_DIR/cmdline-tools/latest"
-          fi
-          mkdir -p "$SDK_DIR/tools/bin"
-          ln -sf "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" "$SDK_DIR/tools/bin/sdkmanager"
-          ln -sf "$SDK_DIR/cmdline-tools/latest/bin/avdmanager" "$SDK_DIR/tools/bin/avdmanager"
-          yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_DIR" --licenses || true
-          yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_DIR" "platforms;android-33" "build-tools;33.0.2" "platform-tools"
-
-      - name: Build debug APK
-        run: |
-          set -o pipefail
-          rm -rf .buildozer/android/platform/build-*
-          buildozer android debug 2>&1 | tee /tmp/buildozer.log
-          status=$?
-          if [ $status -ne 0 ]; then
-            tail -n 60 /tmp/buildozer.log
-            exit $status
-          fi
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: DayTracker-apk
-          path: bin/*.apk
+            
