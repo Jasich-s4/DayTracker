@@ -12,6 +12,7 @@ jobs:
       ANDROID_HOME: /home/runner/.buildozer/android/platform/android-sdk
       JAVA_HOME: /usr/lib/jvm/temurin-17-jdk-amd64
       ACLOCAL_PATH: /usr/share/aclocal
+      PIP_CONSTRAINT: /tmp/constraints.txt
       PATH: /usr/lib/jvm/temurin-17-jdk-amd64/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
     steps:
       - uses: actions/checkout@v4
@@ -26,13 +27,14 @@ jobs:
           path: |
             ~/.buildozer
             .buildozer
-          key: buildozer-v12-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}
+          key: buildozer-v14-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}
 
       - name: Install dependencies
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq git zip unzip openjdk-17-jdk autoconf automake libtool libtool-bin libltdl-dev pkg-config cmake libffi-dev libssl-dev
-          python -m pip install --upgrade pip
+          echo "pip<25.0" > /tmp/constraints.txt
+          python -m pip install --upgrade "pip<25.0"
           pip install "setuptools<74" "wheel" "buildozer==1.5.0" "cython==0.29.36"
 
       - name: Prepare Android SDK 33
@@ -53,7 +55,7 @@ jobs:
       - name: Build debug APK
         run: |
           set -o pipefail
-          rm -rf .buildozer/android/platform/build-arm64-v8a_armeabi-v7a/build/venv
+          rm -rf .buildozer/android/platform/build-*
           buildozer android debug 2>&1 | tee /tmp/buildozer.log
           status=$?
           if [ $status -ne 0 ]; then
