@@ -11,6 +11,7 @@ jobs:
       ANDROID_SDK_ROOT: /home/runner/.buildozer/android/platform/android-sdk
       ANDROID_HOME: /home/runner/.buildozer/android/platform/android-sdk
       JAVA_HOME: /usr/lib/jvm/temurin-17-jdk-amd64
+      ACLOCAL_PATH: /usr/share/aclocal
       PATH: /usr/lib/jvm/temurin-17-jdk-amd64/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
     steps:
       - uses: actions/checkout@v4
@@ -25,12 +26,12 @@ jobs:
           path: |
             ~/.buildozer
             .buildozer
-          key: buildozer-v8-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}
+          key: buildozer-v9-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}
 
       - name: Install dependencies
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq git zip unzip openjdk-17-jdk autoconf automake libtool libtool-bin pkg-config cmake libffi-dev libssl-dev
+          sudo apt-get install -y -qq git zip unzip openjdk-17-jdk autoconf automake libtool libtool-bin libltdl-dev pkg-config cmake libffi-dev libssl-dev
           python -m pip install --upgrade pip
           pip install "setuptools<74" "wheel" "buildozer==1.5.0" "cython==0.29.36"
 
