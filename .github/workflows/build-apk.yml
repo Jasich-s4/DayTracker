@@ -26,7 +26,7 @@ jobs:
           path: |
             ~/.buildozer
             .buildozer
-          key: buildozer-v9-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}
+          key: buildozer-v10-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}
 
       - name: Install dependencies
         run: |
@@ -56,7 +56,7 @@ jobs:
           buildozer android debug 2>&1 | tee /tmp/buildozer.log
           status=$?
           if [ $status -ne 0 ]; then
-            tail -n 40 /tmp/buildozer.log
+            tail -n 60 /tmp/buildozer.log
             exit $status
           fi
 
